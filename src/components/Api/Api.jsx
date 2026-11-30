@@ -13,17 +13,32 @@ function Api({ onBack }) {
   const [selected, setSelected] = useState(null);
 
   // Load the list only once, when the screen is shown.
+  // The cancelled flag avoids state updates after leaving the screen.
   useEffect(() => {
+    let cancelled = false;
+
     async function loadPokemons() {
       try {
         const details = await fetchPokemonList();
-        setPokemons(details);
+        if (!cancelled) {
+          setPokemons(details);
+        }
       } catch {
-        setError("Could not load the Pokémon. Check your connection.");
+        if (!cancelled) {
+          setError("Could not load the Pokémon. Check your connection.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
-      setLoading(false);
     }
+
     loadPokemons();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Search by name or number, ignoring case.
@@ -36,7 +51,7 @@ function Api({ onBack }) {
     if (/^\d+$/.test(text)) {
       return pokemon.id === Number(text);
     }
-    return pokemon.name.includes(text);
+    return (pokemon.name ?? "").includes(text);
   });
 
   let content;
@@ -79,7 +94,11 @@ function Api({ onBack }) {
 
       {/* The modal is only rendered when a Pokémon is selected. */}
       {selected !== null && (
-        <PokemonModal pokemon={selected} onClose={() => setSelected(null)} />
+        <PokemonModal
+          key={selected.id}
+          pokemon={selected}
+          onClose={() => setSelected(null)}
+        />
       )}
     </div>
   );

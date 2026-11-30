@@ -30,15 +30,15 @@ function Form({ onBack }) {
 
     const newErrors = {};
     if (name.trim() === "") {
-      newErrors.name = "This field is required";
+      newErrors.name = "Please enter your name.";
     }
     // Simple email check: text@text.text
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(email)) {
-      newErrors.email = "Enter a valid email";
+    if (!emailPattern.test(email.trim())) {
+      newErrors.email = "Please enter a valid email address.";
     }
     if (!terms) {
-      newErrors.terms = "You must accept the terms";
+      newErrors.terms = "Please accept the terms and conditions.";
     }
 
     setErrors(newErrors);
@@ -72,28 +72,39 @@ function Form({ onBack }) {
 
       <h2>Form</h2>
 
-      <form className="form-panel" onSubmit={handleSubmit}>
+      <form className="form-panel" onSubmit={handleSubmit} noValidate>
         {/* htmlFor connects each label with its input (clicking the label focuses the input) */}
         <div className="form-field">
           <label htmlFor="form-name">Name</label>
           <input
             id="form-name"
             type="text"
+            autoComplete="name"
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
-          {errors.name && <p className="form-error">{errors.name}</p>}
+          {errors.name && (
+            <p className="form-error" role="alert">
+              {errors.name}
+            </p>
+          )}
         </div>
 
         <div className="form-field">
           <label htmlFor="form-email">Email</label>
           <input
             id="form-email"
-            type="text"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
-          {errors.email && <p className="form-error">{errors.email}</p>}
+          {errors.email && (
+            <p className="form-error" role="alert">
+              {errors.email}
+            </p>
+          )}
         </div>
 
         {/* fieldset groups related options; legend is the title of the group */}
@@ -211,11 +222,18 @@ function Form({ onBack }) {
             />
             I accept the terms and conditions
           </label>
-          {errors.terms && <p className="form-error">{errors.terms}</p>}
+          {errors.terms && (
+            <p className="form-error" role="alert">
+              {errors.terms}
+            </p>
+          )}
         </div>
 
         {success && (
-          <p className="form-success">Form submitted successfully.</p>
+          <p className="form-success" role="status">
+            Form submitted successfully. This demo does not send data to a
+            server.
+          </p>
         )}
 
         <div className="form-buttons">

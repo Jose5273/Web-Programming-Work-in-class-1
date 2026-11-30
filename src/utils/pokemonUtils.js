@@ -57,7 +57,10 @@ export function getPokemonIdFromUrl(url) {
 
 // 4 -> "#004"
 export function formatPokemonId(id) {
-  return "#" + String(id ?? "?").padStart(3, "0");
+  if (id === undefined || id === null || id === "") {
+    return "#---";
+  }
+  return "#" + String(id).padStart(3, "0");
 }
 
 // PokéAPI gives height in decimetres and weight in hectograms.
@@ -79,20 +82,28 @@ export function formatFlavorText(text) {
   return typeof text === "string" ? text.replace(/[\n\f\r]+/g, " ").trim() : "";
 }
 
-// Turn the evolution chain (a tree) into stages.
-// Each stage is a list, so branched evolutions fit in the same stage.
-export function getEvolutionStages(chain) {
-  const stages = [];
-  let currentStage = [chain];
-
-  while (currentStage.length > 0) {
-    stages.push(currentStage.map((item) => item.species));
-    let nextStage = [];
-    currentStage.forEach((item) => {
-      nextStage = nextStage.concat(item.evolves_to);
-    });
-    currentStage = nextStage;
+// Turn the evolution tree into complete paths.
+// Branched families produce one path per branch, so each evolution keeps
+// its correct parent (for example Wurmple -> Silcoon -> Beautifly).
+export function getEvolutionPaths(chain) {
+  if (!chain || !chain.species) {
+    return [];
   }
 
-  return stages;
+  const paths = [];
+
+  function visit(node, currentPath) {
+    const nextPath = [...currentPath, node.species];
+    const children = Array.isArray(node.evolves_to) ? node.evolves_to : [];
+
+    if (children.length === 0) {
+      paths.push(nextPath);
+      return;
+    }
+
+    children.forEach((child) => visit(child, nextPath));
+  }
+
+  visit(chain, []);
+  return paths;
 }

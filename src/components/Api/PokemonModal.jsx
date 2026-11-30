@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import TypeList from "./TypeList.jsx";
 import {
   fetchEvolutionChain,
@@ -6,11 +6,12 @@ import {
 } from "../../services/pokemonService.js";
 import {
   STAT_NAMES,
+  formatFlavorText,
   formatHeight,
   formatPokemonId,
   formatPokemonName,
   formatWeight,
-  getEvolutionStages,
+  getEvolutionPaths,
   getPokemonIdFromUrl,
   getPokemonImage,
   getPokemonImageById,
@@ -22,7 +23,8 @@ import {
 function PokemonModal({ pokemon, onClose }) {
   const dialogRef = useRef(null);
   const [description, setDescription] = useState("");
-  const [stages, setStages] = useState([]);
+  const [evolutionPaths, setEvolutionPaths] = useState([]);
+  const [evolutionStatus, setEvolutionStatus] = useState("loading");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -34,28 +36,69 @@ function PokemonModal({ pokemon, onClose }) {
   }, []);
 
   // Load the extra information only when a card is selected.
+  // The cancelled flag avoids state updates after the modal is closed.
   useEffect(() => {
+    let cancelled = false;
+
     async function loadDetails() {
       try {
-        const species = await fetchPokemonSpecies(pokemon.species.url);
-
-        // Prefer the English description and clean its line breaks.
-        const entry = species.flavor_text_entries.find(
-          (item) => item.language.name === "en"
-        );
-        if (entry) {
-          setDescription(entry.flavor_text.replace(/[\n\f\r]/g, " "));
+        const speciesUrl = pokemon.species?.url;
+        if (!speciesUrl) {
+          if (!cancelled) {
+            setDescription("No description is available for this Pokémon.");
+            setEvolutionStatus("unavailable");
+          }
+          return;
         }
 
+        const species = await fetchPokemonSpecies(speciesUrl);
+        if (cancelled) {
+          return;
+        }
+
+        // Prefer the English description and clean its line breaks.
+        const entries = Array.isArray(species.flavor_text_entries)
+          ? species.flavor_text_entries
+          : [];
+        const entry =
+          entries.find((item) => item.language?.name === "en") || entries[0];
+        setDescription(
+          entry?.flavor_text
+            ? formatFlavorText(entry.flavor_text)
+            : "No description is available for this Pokémon."
+        );
+
         // The species gives us the URL of its evolution chain.
-        const evolution = await fetchEvolutionChain(species.evolution_chain.url);
-        setStages(getEvolutionStages(evolution.chain));
+        const chainUrl = species.evolution_chain?.url;
+        if (!chainUrl) {
+          setEvolutionStatus("unavailable");
+          return;
+        }
+
+        const evolution = await fetchEvolutionChain(chainUrl);
+        if (cancelled) {
+          return;
+        }
+
+        setEvolutionPaths(getEvolutionPaths(evolution.chain));
+        setEvolutionStatus("ready");
       } catch {
-        setError("Could not load the extra details. Check your connection.");
+        if (!cancelled) {
+          setError("Could not load the extra details. Check your connection.");
+          setEvolutionStatus("unavailable");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
-      setLoading(false);
     }
+
     loadDetails();
+
+    return () => {
+      cancelled = true;
+    };
   }, [pokemon]);
 
   // Closing the dialog fires its "close" event, which calls onClose.
@@ -69,6 +112,10 @@ function PokemonModal({ pokemon, onClose }) {
       closeModal();
     }
   }
+
+  const abilities = Array.isArray(pokemon.abilities) ? pokemon.abilities : [];
+  const stats = Array.isArray(pokemon.stats) ? pokemon.stats : [];
+  const hasEvolution = evolutionPaths.some((path) => path.length > 1);
 
   return (
     <dialog
@@ -124,75 +171,99 @@ function PokemonModal({ pokemon, onClose }) {
             </div>
 
             <h3>Abilities</h3>
-            <ul className="api-abilities">
-              {pokemon.abilities.map((item) => (
-                <li key={item.ability.name}>
-                  {formatPokemonName(item.ability.name)}
-                  {item.is_hidden && " (hidden)"}
-                </li>
-              ))}
-            </ul>
+            {abilities.length > 0 ? (
+              <ul className="api-abilities">
+                {abilities.map((item) => {
+                  const name = item?.ability?.name;
+                  if (!name) {
+                    return null;
+                  }
+                  return (
+                    <li key={name}>
+                      {formatPokemonName(name)}
+                      {item.is_hidden && " (hidden)"}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="api-message">No abilities available.</p>
+            )}
           </div>
         </div>
 
         <h3>Base stats</h3>
-        <div className="api-stats">
-          {pokemon.stats.map((item) => (
-            <div className="api-stat" key={item.stat.name}>
-              <span>{STAT_NAMES[item.stat.name]}</span>
-              <strong>{item.base_stat}</strong>
-              <span className="api-stat-bar">
-                {/* 150 or more fills the whole bar. */}
-                <span
-                  className="api-stat-fill"
-                  style={{
-                    width: Math.min(item.base_stat / 150, 1) * 100 + "%",
-                  }}
-                ></span>
-              </span>
-            </div>
-          ))}
-        </div>
+        {stats.length > 0 ? (
+          <div className="api-stats">
+            {stats.map((item, index) => {
+              const statName = item?.stat?.name || "stat-" + index;
+              const baseStat = Number(item?.base_stat) || 0;
+              return (
+                <div className="api-stat" key={statName}>
+                  <span>
+                    {STAT_NAMES[statName] || formatPokemonName(statName)}
+                  </span>
+                  <strong>{baseStat}</strong>
+                  <span className="api-stat-bar">
+                    {/* 150 or more fills the whole bar. */}
+                    <span
+                      className="api-stat-fill"
+                      style={{
+                        width: Math.min(baseStat / 150, 1) * 100 + "%",
+                      }}
+                    ></span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="api-message">No stats available.</p>
+        )}
 
-        {stages.length > 0 && (
-          <>
-            <h3>Evolution family</h3>
-            {stages.length === 1 ? (
-              <p className="api-message">This Pokémon does not evolve.</p>
-            ) : (
-              <div className="api-evolutions">
-                {stages.map((stage, index) => (
-                  <div className="api-evolution-step" key={index}>
-                    {index > 0 && (
-                      <span className="api-arrow" aria-hidden="true">
-                        →
-                      </span>
-                    )}
-                    <div className="api-evolution-stage">
-                      {stage.map((species) => (
-                        <div
-                          key={species.name}
-                          className={
-                            species.name === pokemon.species.name
-                              ? "api-evolution api-evolution-current"
-                              : "api-evolution"
-                          }
-                        >
-                          <img
-                            src={getPokemonImageById(
-                              getPokemonIdFromUrl(species.url)
-                            )}
-                            alt={formatPokemonName(species.name)}
-                          />
-                          <span>{formatPokemonName(species.name)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
+        <h3>Evolution family</h3>
+        {evolutionStatus === "loading" && (
+          <p className="api-message">Loading evolution data...</p>
+        )}
+        {evolutionStatus === "unavailable" && (
+          <p className="api-message">Evolution data is not available.</p>
+        )}
+        {evolutionStatus === "ready" && !hasEvolution && (
+          <p className="api-message">This Pokémon does not evolve.</p>
+        )}
+        {evolutionStatus === "ready" && hasEvolution && (
+          <div className="api-evolutions">
+            {evolutionPaths
+              .filter((path) => path.length > 1)
+              .map((path, pathIndex) => (
+                <div className="api-evolution-path" key={pathIndex}>
+                  {path.map((species, index) => (
+                    <Fragment key={species.name + "-" + index}>
+                      {index > 0 && (
+                        <span className="api-arrow" aria-hidden="true">
+                          →
+                        </span>
+                      )}
+                      <div
+                        className={
+                          species.name === pokemon.species?.name
+                            ? "api-evolution api-evolution-current"
+                            : "api-evolution"
+                        }
+                      >
+                        <img
+                          src={getPokemonImageById(
+                            getPokemonIdFromUrl(species.url)
+                          )}
+                          alt={formatPokemonName(species.name)}
+                        />
+                        <span>{formatPokemonName(species.name)}</span>
+                      </div>
+                    </Fragment>
+                  ))}
+                </div>
+              ))}
+          </div>
         )}
 
         <div className="api-modal-footer">

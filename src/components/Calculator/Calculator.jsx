@@ -28,6 +28,14 @@ function Calculator({ onBack }) {
   const [operator, setOperator] = useState(null);
   const [waitingForNumber, setWaitingForNumber] = useState(true);
 
+  // Shows a safe error state that any key can recover from.
+  function showError() {
+    setDisplay("Error");
+    setFirstOperand(null);
+    setOperator(null);
+    setWaitingForNumber(true);
+  }
+
   // Writes a digit. If coming from a result, starts a new number.
   function writeDigit(digit) {
     if (display === "Error") {
@@ -103,13 +111,15 @@ function Calculator({ onBack }) {
 
     // If the second number was already typed, solve the pending operation.
     if (operator !== null && !waitingForNumber) {
-      const partial = calculateResult(firstOperand, Number(display), operator);
+      const secondOperand = Number(display);
+      if (!Number.isFinite(secondOperand)) {
+        showError();
+        return;
+      }
 
-      if (partial === null) {
-        setDisplay("Error");
-        setFirstOperand(null);
-        setOperator(null);
-        setWaitingForNumber(true);
+      const partial = calculateResult(firstOperand, secondOperand, operator);
+      if (!Number.isFinite(partial)) {
+        showError();
         return;
       }
 
@@ -121,7 +131,13 @@ function Calculator({ onBack }) {
       return;
     }
 
-    setFirstOperand(Number(display));
+    const current = Number(display);
+    if (!Number.isFinite(current)) {
+      showError();
+      return;
+    }
+
+    setFirstOperand(current);
     setOperator(nextOperator);
     setWaitingForNumber(true);
   }
@@ -133,13 +149,14 @@ function Calculator({ onBack }) {
     }
 
     const secondOperand = waitingForNumber ? firstOperand : Number(display);
-    const result = calculateResult(firstOperand, secondOperand, operator);
+    if (!Number.isFinite(secondOperand)) {
+      showError();
+      return;
+    }
 
-    if (result === null) {
-      setDisplay("Error");
-      setFirstOperand(null);
-      setOperator(null);
-      setWaitingForNumber(true);
+    const result = calculateResult(firstOperand, secondOperand, operator);
+    if (!Number.isFinite(result)) {
+      showError();
       return;
     }
 

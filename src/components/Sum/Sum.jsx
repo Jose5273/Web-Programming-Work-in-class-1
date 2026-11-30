@@ -17,18 +17,34 @@ function Sum({ onBack }) {
       return;
     }
 
-    // Convert the input text to numbers and add them.
-    const total = Number(num1) + Number(num2);
+    // Convert the input text to numbers and reject values JavaScript cannot use.
+    const first = Number(num1);
+    const second = Number(num2);
+    if (!Number.isFinite(first) || !Number.isFinite(second)) {
+      setError("Both numbers must be valid, finite numbers.");
+      setResult("");
+      return;
+    }
+
+    const total = first + second;
+    if (!Number.isFinite(total)) {
+      setError("The result is too large to display.");
+      setResult("");
+      return;
+    }
+
     setResult(total);
     setError("");
   }
 
   return (
     <div className="sum-panel">
-      <form className="sum-form" onSubmit={handleSubmit}>
+      <form className="sum-form" onSubmit={handleSubmit} noValidate>
         <div className="sum-inputs">
           <input
             type="number"
+            step="any"
+            inputMode="decimal"
             placeholder="num1"
             aria-label="num1"
             value={num1}
@@ -39,6 +55,8 @@ function Sum({ onBack }) {
           />
           <input
             type="number"
+            step="any"
+            inputMode="decimal"
             placeholder="num2"
             aria-label="num2"
             value={num2}

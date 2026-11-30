@@ -270,24 +270,23 @@
   background-color: #2d6cdf;
 }
 
-/* Evolution family: stages separated by arrows */
+/* Evolution family: one row per branch, with arrows between stages */
 .api-evolutions {
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.api-evolution-path {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.api-evolution-step {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.api-evolution-stage {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.api-evolution-path + .api-evolution-path {
+  padding-top: 10px;
+  border-top: 1px dashed #dddddd;
 }
 
 .api-arrow {
