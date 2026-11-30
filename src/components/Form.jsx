@@ -73,126 +73,146 @@ function Form({ onBack }) {
       <h2>Form</h2>
 
       <form className="form-panel" onSubmit={handleSubmit}>
-        <label>Name</label>
-        <input
-          type="text"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-        {errors.name && <p className="form-error">{errors.name}</p>}
-
-        <label>Email</label>
-        <input
-          type="text"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-        {errors.email && <p className="form-error">{errors.email}</p>}
-
-        <label>Gender</label>
-        <div className="form-options">
-          <label>
-            <input
-              type="radio"
-              name="gender"
-              value="Male"
-              checked={gender === "Male"}
-              onChange={(event) => setGender(event.target.value)}
-            />
-            Male
-          </label>
-          <label>
-            <input
-              type="radio"
-              name="gender"
-              value="Female"
-              checked={gender === "Female"}
-              onChange={(event) => setGender(event.target.value)}
-            />
-            Female
-          </label>
-          <label>
-            <input
-              type="radio"
-              name="gender"
-              value="Other"
-              checked={gender === "Other"}
-              onChange={(event) => setGender(event.target.value)}
-            />
-            Other
-          </label>
-        </div>
-
-        <label>Country</label>
-        <select
-          value={country}
-          onChange={(event) => setCountry(event.target.value)}
-        >
-          <option value="">Select an option</option>
-          <option value="Ecuador">Ecuador</option>
-          <option value="Colombia">Colombia</option>
-          <option value="Peru">Peru</option>
-          <option value="Other">Other</option>
-        </select>
-
-        <label>Interests</label>
-        <div className="form-interests">
-          <label>
-            <input
-              type="checkbox"
-              value="Sports"
-              checked={interests.includes("Sports")}
-              onChange={handleInterest}
-            />
-            Sports
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              value="Music"
-              checked={interests.includes("Music")}
-              onChange={handleInterest}
-            />
-            Music
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              value="Technology"
-              checked={interests.includes("Technology")}
-              onChange={handleInterest}
-            />
-            Technology
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              value="Reading"
-              checked={interests.includes("Reading")}
-              onChange={handleInterest}
-            />
-            Reading
-          </label>
-        </div>
-
-        <label>Comments</label>
-        <textarea
-          rows="3"
-          maxLength={200}
-          value={comments}
-          onChange={(event) => setComments(event.target.value)}
-        />
-        <p className="form-counter">{comments.length}/200</p>
-
-        <label>
+        {/* htmlFor connects each label with its input (clicking the label focuses the input) */}
+        <div className="form-field">
+          <label htmlFor="form-name">Name</label>
           <input
-            type="checkbox"
-            checked={terms}
-            onChange={(event) => setTerms(event.target.checked)}
+            id="form-name"
+            type="text"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
           />
-          I accept the terms and conditions
-        </label>
-        {errors.terms && <p className="form-error">{errors.terms}</p>}
+          {errors.name && <p className="form-error">{errors.name}</p>}
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="form-email">Email</label>
+          <input
+            id="form-email"
+            type="text"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+          {errors.email && <p className="form-error">{errors.email}</p>}
+        </div>
+
+        {/* fieldset groups related options; legend is the title of the group */}
+        <fieldset className="form-group">
+          <legend>Gender</legend>
+          <div className="form-options">
+            <label>
+              <input
+                type="radio"
+                name="gender"
+                value="Male"
+                checked={gender === "Male"}
+                onChange={(event) => setGender(event.target.value)}
+              />
+              Male
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="gender"
+                value="Female"
+                checked={gender === "Female"}
+                onChange={(event) => setGender(event.target.value)}
+              />
+              Female
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="gender"
+                value="Other"
+                checked={gender === "Other"}
+                onChange={(event) => setGender(event.target.value)}
+              />
+              Other
+            </label>
+          </div>
+        </fieldset>
+
+        <div className="form-field">
+          <label htmlFor="form-country">Country</label>
+          <select
+            id="form-country"
+            value={country}
+            onChange={(event) => setCountry(event.target.value)}
+          >
+            <option value="">Select an option</option>
+            <option value="Ecuador">Ecuador</option>
+            <option value="Colombia">Colombia</option>
+            <option value="Peru">Peru</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <fieldset className="form-group">
+          <legend>Interests</legend>
+          <div className="form-interests">
+            <label>
+              <input
+                type="checkbox"
+                value="Sports"
+                checked={interests.includes("Sports")}
+                onChange={handleInterest}
+              />
+              Sports
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                value="Music"
+                checked={interests.includes("Music")}
+                onChange={handleInterest}
+              />
+              Music
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                value="Technology"
+                checked={interests.includes("Technology")}
+                onChange={handleInterest}
+              />
+              Technology
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                value="Reading"
+                checked={interests.includes("Reading")}
+                onChange={handleInterest}
+              />
+              Reading
+            </label>
+          </div>
+        </fieldset>
+
+        <div className="form-field">
+          <label htmlFor="form-comments">Comments</label>
+          <textarea
+            id="form-comments"
+            rows="5"
+            maxLength={200}
+            value={comments}
+            onChange={(event) => setComments(event.target.value)}
+          />
+          <p className="form-counter">{comments.length}/200</p>
+        </div>
+
+        <div className="form-field">
+          <label className="form-terms">
+            <input
+              type="checkbox"
+              checked={terms}
+              onChange={(event) => setTerms(event.target.checked)}
+            />
+            I accept the terms and conditions
+          </label>
+          {errors.terms && <p className="form-error">{errors.terms}</p>}
+        </div>
 
         {success && (
           <p className="form-success">Form submitted successfully.</p>
