@@ -24,23 +24,39 @@ function Login({ onLogin }) {
   }
 
   return (
-    <form className="login-panel" onSubmit={handleSubmit}>
-      <h2>Login</h2>
-      <input
-        type="text"
-        placeholder="username"
-        value={username}
-        onChange={(event) => setUsername(event.target.value)}
-      />
-      <input
-        type="password"
-        placeholder="password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-      />
-      {error !== "" && <p className="login-error">{error}</p>}
-      <button type="submit">Login</button>
-    </form>
+    <div className="login-page">
+      <form className="login-panel" onSubmit={handleSubmit}>
+        <h2>Login</h2>
+        <div className="login-field">
+          <label htmlFor="login-username">Username</label>
+          <input
+            id="login-username"
+            type="text"
+            placeholder="username"
+            autoComplete="off"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+          />
+        </div>
+        <div className="login-field">
+          <label htmlFor="login-password">Password</label>
+          <input
+            id="login-password"
+            type="password"
+            placeholder="password"
+            autoComplete="off"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </div>
+        {error !== "" && (
+          <p className="login-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit">Login</button>
+      </form>
+    </div>
   );
 }
 
