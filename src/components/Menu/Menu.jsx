@@ -1,3 +1,5 @@
+import "./Menu.css";
+
 function Menu({ onNavigate, onLogout }) {
   return (
     <div className="menu-page">
