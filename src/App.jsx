@@ -1,10 +1,10 @@
 import { useState } from "react";
-import Login from "./components/Login.jsx";
-import Menu from "./components/Menu.jsx";
-import Sum from "./components/Sum.jsx";
-import Calculator from "./components/Calculator.jsx";
-import Api from "./components/Api.jsx";
-import Form from "./components/Form.jsx";
+import Login from "./components/Login/Login.jsx";
+import Menu from "./components/Menu/Menu.jsx";
+import Sum from "./components/Sum/Sum.jsx";
+import Calculator from "./components/Calculator/Calculator.jsx";
+import Api from "./components/Api/Api.jsx";
+import Form from "./components/Form/Form.jsx";
 
 function App() {
   const [screen, setScreen] = useState("login");

@@ -1,0 +1,78 @@
+/* Menu screen styles, scoped so they do not affect other screens. */
+
+.menu-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.menu-panel {
+  width: 100%;
+  max-width: 800px;
+  padding: clamp(20px, 5vw, 40px);
+  background-color: #ffffff;
+  border: 1px solid #cccccc;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.menu-panel h2 {
+  text-align: center;
+  margin: 0 0 8px 0;
+  font-size: clamp(24px, 5vw, 32px);
+}
+
+/* Two columns on tablet and desktop. */
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.menu-panel button {
+  min-height: 72px;
+  padding: 12px;
+  font-size: 18px;
+  background-color: #2d6cdf;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.menu-panel button:hover {
+  background-color: #1f4fa8;
+}
+
+.menu-panel button:focus-visible {
+  outline: 3px solid #f5a623;
+  outline-offset: 2px;
+}
+
+/* Logout sits below the grid and uses the full width. */
+.menu-panel .menu-logout {
+  width: 100%;
+  min-height: 56px;
+  margin-top: 8px;
+  font-size: 16px;
+  background-color: #c62828;
+}
+
+.menu-panel .menu-logout:hover {
+  background-color: #8e1c1c;
+}
+
+/* One column on phones. */
+@media (max-width: 600px) {
+  .menu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-panel button {
+    min-height: 60px;
+  }
+}
