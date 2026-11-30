@@ -180,7 +180,7 @@ function Calculator({ onBack }) {
   return (
     <div className="calculator-panel">
       <div className="calculator-display" aria-label="display" aria-live="polite">
-        {display}
+        <span className="calculator-display-value">{display}</span>
       </div>
 
       <div className="calculator-keys">

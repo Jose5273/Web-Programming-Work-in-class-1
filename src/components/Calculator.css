@@ -1,12 +1,11 @@
 /* Calculator screen styles, scoped so they do not affect other screens. */
 .calculator-panel {
-  width: 340px;
-  max-width: 92%;
-  margin: 60px auto;
-  padding: 20px;
+  width: min(520px, calc(100% - 2rem));
+  margin: clamp(1.5rem, 5vh, 3.5rem) auto;
+  padding: clamp(1rem, 3.5vw, 1.75rem);
   background-color: #ffffff;
   border: 1px solid #bbbbbb;
-  border-radius: 8px;
+  border-radius: 10px;
   color: #222222;
   font-family: inherit;
   text-align: left;
@@ -17,35 +16,43 @@
 }
 
 .calculator-display {
-  min-height: 84px;
-  margin-bottom: 16px;
-  padding: 12px 16px;
-  overflow: hidden;
-  font-size: 40px;
-  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: clamp(4.5rem, 14vh, 6.5rem);
+  margin-bottom: clamp(0.75rem, 2.5vw, 1.25rem);
+  padding: clamp(0.75rem, 2.5vw, 1.25rem) clamp(0.9rem, 3vw, 1.5rem);
+  font-size: clamp(2.1rem, 8vw, 3.25rem);
   color: #222222;
   background-color: #f2f2f2;
   border: 1px solid #bbbbbb;
-  border-radius: 4px;
+  border-radius: 6px;
+}
+
+/* Long results wrap instead of being cut off or pushed outside the panel. */
+.calculator-display-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
   text-align: right;
-  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Four-column keypad, matching the wireframe. */
 .calculator-keys {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.4rem, 1.6vw, 0.75rem);
 }
 
 .calculator-key {
-  min-height: 56px;
-  padding: 8px;
-  font-size: 20px;
+  min-height: clamp(3.25rem, 8vh, 4.5rem);
+  padding: clamp(0.4rem, 1.5vw, 0.75rem);
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
   color: #222222;
   background-color: #f7f7f7;
   border: 1px solid #b5b5b5;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
 }
 
@@ -73,18 +80,32 @@
   background-color: #bfbfbf;
 }
 
+.calculator-key:focus-visible,
+.calculator-back:focus-visible {
+  outline: 2px solid #1f4fa8;
+  outline-offset: 2px;
+}
+
 .calculator-back {
   width: 100%;
-  margin-top: 20px;
-  padding: 10px;
-  font-size: 15px;
+  min-height: 2.75rem;
+  margin-top: clamp(0.9rem, 2.5vw, 1.4rem);
+  padding: clamp(0.7rem, 1.8vw, 1rem);
+  font-size: clamp(0.95rem, 1.8vw, 1.1rem);
   color: #333333;
   background-color: #eeeeee;
   border: 1px solid #cccccc;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
 }
 
 .calculator-back:hover {
   background-color: #dddddd;
+}
+
+/* Keep comfortable side margins on the smallest phones. */
+@media (max-width: 400px) {
+  .calculator-panel {
+    width: calc(100% - 1.25rem);
+  }
 }
