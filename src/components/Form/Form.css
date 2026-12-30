@@ -1,168 +1,146 @@
-.form-page {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 24px 16px 40px;
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  gap: 24px;
+  align-items: start;
+  margin-top: 26px;
 }
-
-.form-page h2 {
+.preview {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 20px;
   text-align: center;
-  font-weight: normal;
-  font-size: 30px;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  padding: 32px 18px 26px;
 }
-
-.form-back {
-  padding: 10px 20px;
-  background-color: #555555;
-  color: #ffffff;
-  border: none;
-  border-radius: 4px;
-  font-size: 15px;
-  cursor: pointer;
+.avatar {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  width: 76px;
+  height: 76px;
+  background: #54221c;
+  border: 1px solid #a44a3b;
+  color: #ffb19f;
+  font-size: 24px;
+  font-weight: 650;
+  border-radius: 50%;
 }
-
-/* Single column */
-.form-panel {
+.avatar svg {
+  width: 32px;
+  height: 32px;
+}
+.preview h2 {
+  margin: 10px 0 5px;
+}
+.preview p {
+  font-size: 14px;
+  white-space: pre-line;
+}
+.tags {
   display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 20px;
-  background-color: #ffffff;
-  border: 1px solid #888888;
-  border-radius: 8px;
-  font-size: 16px;
-}
-
-/* Label above its input */
-.form-field {
-  display: flex;
-  flex-direction: column;
   gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
-
-.form-field > label,
-.form-group legend {
-  font-weight: bold;
+.tags:not(:empty) {
+  margin: 16px 0;
 }
-
-/* width 100% + min-width 0 avoid horizontal overflow on small screens */
-.form-panel input[type="text"],
-.form-panel select,
-.form-panel textarea {
-  width: 100%;
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid #888888;
-  border-radius: 6px;
-  font-family: inherit;
-  font-size: 16px;
+.tags span {
+  font-size: 13px;
+  background: #41221f;
+  color: #ffbcaa;
+  border-radius: 20px;
+  padding: 4px 10px;
 }
-
-.form-panel textarea {
-  min-height: 120px;
-  resize: vertical;
+.profile,
+.pair,
+.confirmation {
+  display: grid;
+  gap: 22px;
 }
-
-/* Remove the default border of fieldset */
-.form-group {
-  margin: 0;
+.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.profile fieldset {
   padding: 0;
-  border: none;
+  border: 0;
   min-width: 0;
 }
-
-.form-group legend {
+.profile legend {
   padding: 0;
   margin-bottom: 8px;
 }
-
-.form-options,
-.form-interests {
+.choices {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 28px;
+  gap: 10px;
+  min-height: 50px;
 }
-
-.form-options label,
-.form-interests label,
-.form-terms {
+.choices label,
+.terms {
   display: flex;
+  gap: 7px;
   align-items: center;
-  gap: 8px;
   cursor: pointer;
+  min-height: 44px;
 }
-
-.form-panel input[type="radio"],
-.form-panel input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  margin: 0;
+.choices label {
+  font-weight: 450;
 }
-
-.form-counter {
-  text-align: right;
-  font-size: 13px;
-  margin: 0;
+.interests label {
+  padding: 8px 13px;
+  border-radius: 12px;
+  border: 1px solid #534342;
 }
-
-.form-error {
-  color: #c62828;
-  font-size: 14px;
-  font-style: italic;
-  margin: 0;
+.interests label:has(:checked) {
+  background: #43221e;
+  border-color: #ff826c;
 }
-
-.form-success {
-  color: #2e7d32;
-  font-weight: bold;
-  margin: 0;
+.profile textarea {
+  resize: vertical;
 }
-
-.form-buttons {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
+.actions {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
 }
-
-.form-buttons button {
-  min-width: 120px;
-  padding: 12px 20px;
-  border-radius: 6px;
-  font-size: 16px;
-  cursor: pointer;
+.confirmation {
+  justify-items: center;
+  text-align: center;
 }
-
-.form-clear {
-  background-color: #ffffff;
-  border: 1px solid #555555;
+.confirmation svg {
+  color: #78dfbf;
+  width: 44px;
+  height: 44px;
 }
-
-.form-submit {
-  background-color: #555555;
-  color: #ffffff;
-  border: 1px solid #555555;
-}
-
-/* Tablets and computers: more padding and interests in four columns */
-@media (min-width: 600px) {
-  .form-panel {
-    padding: 32px;
+@media (max-width: 960px) {
+  .profile-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  .form-interests {
-    display: grid;
-    grid-template-columns: repeat(4, auto);
-    justify-content: start;
+  .preview {
+    grid-column: 1;
+    position: relative;
+    top: 0;
+    grid-row: auto;
   }
 }
-
-/* Phones: interests in two columns and full width buttons */
-@media (max-width: 599px) {
-  .form-interests {
+@media (max-width: 640px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .interests {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
-
-  .form-buttons button {
-    flex: 1;
+  .interests label {
+    padding: 6px;
+  }
+  .profile {
+    gap: 16px;
+  }
+  .profile .row {
+    flex-wrap: wrap;
   }
 }

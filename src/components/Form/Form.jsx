@@ -1,252 +1,240 @@
 import { useState } from "react";
+import Icon from "../Icon.jsx";
 import "./Form.css";
 
-function Form({ onBack }) {
-  // One state for each form field
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [gender, setGender] = useState("");
-  const [country, setCountry] = useState("");
-  const [interests, setInterests] = useState([]);
-  const [comments, setComments] = useState("");
-  const [terms, setTerms] = useState(false);
+const emptyProfile = {
+  name: "",
+  email: "",
+  country: "",
+  gender: "",
+  interests: [],
+  comments: "",
+  terms: false,
+};
 
-  // State for the error messages and the confirmation
-  const [errors, setErrors] = useState({});
-  const [success, setSuccess] = useState(false);
-
-  // Add or remove an interest from the list
-  function handleInterest(event) {
-    const value = event.target.value;
-    if (event.target.checked) {
-      setInterests([...interests, value]);
-    } else {
-      setInterests(interests.filter((item) => item !== value));
-    }
+function validate(profile) {
+  const errors = {};
+  if (!profile.name.trim()) errors.name = "Enter your name.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email.trim())) {
+    errors.email = "Enter a valid email, like alex@example.com.";
   }
+  if (!profile.terms) errors.terms = "Accept the terms to submit your profile.";
+  return errors;
+}
 
-  function handleSubmit(event) {
-    event.preventDefault();
-
-    const newErrors = {};
-    if (name.trim() === "") {
-      newErrors.name = "Please enter your name.";
-    }
-    // Simple email check: text@text.text
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailPattern.test(email.trim())) {
-      newErrors.email = "Please enter a valid email address.";
-    }
-    if (!terms) {
-      newErrors.terms = "Please accept the terms and conditions.";
-    }
-
-    setErrors(newErrors);
-
-    // If there are no errors, show the confirmation (nothing is sent to a server)
-    if (Object.keys(newErrors).length === 0) {
-      setSuccess(true);
-    } else {
-      setSuccess(false);
-    }
-  }
-
-  // Reset everything to the initial values
-  function handleClear() {
-    setName("");
-    setEmail("");
-    setGender("");
-    setCountry("");
-    setInterests([]);
-    setComments("");
-    setTerms(false);
-    setErrors({});
-    setSuccess(false);
-  }
-
+function ProfilePreview({ profile }) {
+  const initials = profile.name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("");
   return (
-    <div className="form-page">
-      <button className="form-back" onClick={() => onBack()}>
-        Back
-      </button>
-
-      <h2>Form</h2>
-
-      <form className="form-panel" onSubmit={handleSubmit} noValidate>
-        {/* htmlFor connects each label with its input (clicking the label focuses the input) */}
-        <div className="form-field">
-          <label htmlFor="form-name">Name</label>
-          <input
-            id="form-name"
-            type="text"
-            autoComplete="name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-          {errors.name && (
-            <p className="form-error" role="alert">
-              {errors.name}
-            </p>
-          )}
-        </div>
-
-        <div className="form-field">
-          <label htmlFor="form-email">Email</label>
-          <input
-            id="form-email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-          {errors.email && (
-            <p className="form-error" role="alert">
-              {errors.email}
-            </p>
-          )}
-        </div>
-
-        {/* fieldset groups related options; legend is the title of the group */}
-        <fieldset className="form-group">
-          <legend>Gender</legend>
-          <div className="form-options">
-            <label>
-              <input
-                type="radio"
-                name="gender"
-                value="Male"
-                checked={gender === "Male"}
-                onChange={(event) => setGender(event.target.value)}
-              />
-              Male
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="gender"
-                value="Female"
-                checked={gender === "Female"}
-                onChange={(event) => setGender(event.target.value)}
-              />
-              Female
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="gender"
-                value="Other"
-                checked={gender === "Other"}
-                onChange={(event) => setGender(event.target.value)}
-              />
-              Other
-            </label>
-          </div>
-        </fieldset>
-
-        <div className="form-field">
-          <label htmlFor="form-country">Country</label>
-          <select
-            id="form-country"
-            value={country}
-            onChange={(event) => setCountry(event.target.value)}
-          >
-            <option value="">Select an option</option>
-            <option value="Ecuador">Ecuador</option>
-            <option value="Colombia">Colombia</option>
-            <option value="Peru">Peru</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-
-        <fieldset className="form-group">
-          <legend>Interests</legend>
-          <div className="form-interests">
-            <label>
-              <input
-                type="checkbox"
-                value="Sports"
-                checked={interests.includes("Sports")}
-                onChange={handleInterest}
-              />
-              Sports
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                value="Music"
-                checked={interests.includes("Music")}
-                onChange={handleInterest}
-              />
-              Music
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                value="Technology"
-                checked={interests.includes("Technology")}
-                onChange={handleInterest}
-              />
-              Technology
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                value="Reading"
-                checked={interests.includes("Reading")}
-                onChange={handleInterest}
-              />
-              Reading
-            </label>
-          </div>
-        </fieldset>
-
-        <div className="form-field">
-          <label htmlFor="form-comments">Comments</label>
-          <textarea
-            id="form-comments"
-            rows="5"
-            maxLength={200}
-            value={comments}
-            onChange={(event) => setComments(event.target.value)}
-          />
-          <p className="form-counter">{comments.length}/200</p>
-        </div>
-
-        <div className="form-field">
-          <label className="form-terms">
-            <input
-              type="checkbox"
-              checked={terms}
-              onChange={(event) => setTerms(event.target.checked)}
-            />
-            I accept the terms and conditions
-          </label>
-          {errors.terms && (
-            <p className="form-error" role="alert">
-              {errors.terms}
-            </p>
-          )}
-        </div>
-
-        {success && (
-          <p className="form-success" role="status">
-            Form submitted successfully. This demo does not send data to a
-            server.
-          </p>
-        )}
-
-        <div className="form-buttons">
-          <button type="button" className="form-clear" onClick={handleClear}>
-            Clear
-          </button>
-          <button type="submit" className="form-submit">
-            Submit
-          </button>
-        </div>
-      </form>
-    </div>
+    <aside className="preview panel">
+      <div className="avatar">
+        {initials.toUpperCase() || <Icon name="user" />}
+      </div>
+      <span className="eyebrow">Live preview</span>
+      <h2>{profile.name.trim() || "Your name"}</h2>
+      <p>{profile.email || "Your email"}</p>
+      <p>{[profile.country, profile.gender].filter(Boolean).join(" · ")}</p>
+      <div className="tags">
+        {profile.interests.map((item) => (
+          <span key={item}>{item}</span>
+        ))}
+      </div>
+      <p>{profile.comments}</p>
+    </aside>
   );
 }
 
-export default Form;
+export default function Form() {
+  const [profile, setProfile] = useState(emptyProfile);
+  const [touched, setTouched] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const errors = validate(profile);
+
+  function update(event) {
+    const { name, value, checked } = event.target;
+    let next = value;
+    if (name === "terms") next = checked;
+    if (name === "interests") {
+      next = checked
+        ? [...profile.interests, value]
+        : profile.interests.filter((item) => item !== value);
+    }
+    setProfile({ ...profile, [name]: next });
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    setTouched({ name: true, email: true, terms: true });
+    const firstError = Object.keys(errors)[0];
+    if (firstError) {
+      event.currentTarget.elements.namedItem(firstError).focus();
+      return;
+    }
+    setSubmitted(true);
+    window.scrollTo(0, 0);
+  }
+
+  function clear() {
+    setProfile(emptyProfile);
+    setTouched({});
+    setSubmitted(false);
+  }
+
+  return (
+    <>
+      <h1>Profile form</h1>
+      <p>
+        Preview your profile as you type. Your details stay in this browser.
+      </p>
+      <div className="profile-layout">
+        <ProfilePreview profile={profile} />
+        {submitted ? (
+          <section className="panel confirmation">
+            <Icon name="check" />
+            <h2 role="status">Profile submitted successfully</h2>
+            <p>This is a demo. Your details were not sent to a server.</p>
+            <button className="primary" onClick={() => setSubmitted(false)}>
+              Edit profile
+            </button>
+            <button onClick={clear}>Start over</button>
+          </section>
+        ) : (
+          <form className="panel profile" onSubmit={submit} noValidate>
+            <div className="row">
+              <h2>Personal details</h2>
+              <small>* Required</small>
+            </div>
+            <div className="pair">
+              {["name", "email"].map((key) => {
+                const error = touched[key] && errors[key];
+                return (
+                  <div className="field" key={key}>
+                    <label htmlFor={key}>
+                      {key === "name" ? "Full name" : "Email address"} *
+                    </label>
+                    <input
+                      id={key}
+                      name={key}
+                      type={key === "name" ? "text" : "email"}
+                      placeholder={
+                        key === "name" ? "Alex Morgan" : "alex@example.com"
+                      }
+                      autoComplete={key}
+                      required
+                      value={profile[key]}
+                      onChange={update}
+                      onBlur={() => setTouched({ ...touched, [key]: true })}
+                      aria-invalid={Boolean(error)}
+                      aria-describedby={error ? key + "-error" : undefined}
+                    />
+                    {error && (
+                      <p className="error" id={key + "-error"} role="alert">
+                        {error}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+              <div className="field">
+                <label htmlFor="country">Country</label>
+                <select
+                  id="country"
+                  name="country"
+                  value={profile.country}
+                  onChange={update}
+                >
+                  <option value="">Select country</option>
+                  {["Ecuador", "Colombia", "Peru", "Other"].map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </select>
+              </div>
+              <fieldset>
+                <legend>Gender</legend>
+                <div className="choices">
+                  {["Male", "Female", "Other"].map((item) => (
+                    <label key={item}>
+                      <input
+                        type="radio"
+                        name="gender"
+                        value={item}
+                        onChange={update}
+                        checked={profile.gender === item}
+                      />
+                      {item}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+            <fieldset>
+              <legend>Interests</legend>
+              <div className="choices interests">
+                {["Sports", "Music", "Technology", "Reading"].map((item) => (
+                  <label key={item}>
+                    <input
+                      type="checkbox"
+                      name="interests"
+                      value={item}
+                      onChange={update}
+                      checked={profile.interests.includes(item)}
+                    />
+                    {item}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div className="field">
+              <div className="row">
+                <label htmlFor="comments">Comments</label>
+                <small>{profile.comments.length}/200</small>
+              </div>
+              <textarea
+                id="comments"
+                name="comments"
+                rows="3"
+                maxLength={200}
+                placeholder="Tell us a little about yourself…"
+                value={profile.comments}
+                onChange={update}
+              />
+            </div>
+            <div>
+              <label className="terms">
+                <input
+                  type="checkbox"
+                  name="terms"
+                  checked={profile.terms}
+                  required
+                  onChange={update}
+                  aria-invalid={Boolean(touched.terms && errors.terms)}
+                  aria-describedby={
+                    touched.terms && errors.terms ? "terms-error" : undefined
+                  }
+                />
+                I accept the terms and conditions *
+              </label>
+              {touched.terms && errors.terms && (
+                <p id="terms-error" role="alert" className="error">
+                  {errors.terms}
+                </p>
+              )}
+            </div>
+            <div className="row actions">
+              <button type="button" className="quiet" onClick={clear}>
+                Clear
+              </button>
+              <button className="primary">
+                Submit profile <Icon name="arrow" />
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </>
+  );
+}

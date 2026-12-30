@@ -17,7 +17,7 @@ function TypeList({ types = [] }) {
           <span
             key={name}
             className="api-type"
-            style={{ backgroundColor: TYPE_COLORS[name] || "#777777" }}
+            style={{ "--type": TYPE_COLORS[name] || "#777777" }}
           >
             {formatPokemonName(name)}
           </span>

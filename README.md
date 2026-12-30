@@ -1,6 +1,6 @@
 # Web Programming Work in Class 1
 
-Educational React application with six screens: Login, Menu, Sum, Calculator,
+Educational React application with six screens: Login, Dashboard, Sum, Calculator,
 Pokémon API and Form. The project uses React state for navigation, plain CSS
 for the responsive layout, and the public [PokéAPI](https://pokeapi.co/) for
 the Pokémon data.
@@ -9,15 +9,14 @@ the Pokémon data.
 
 | Screen | What it does |
 |--------|--------------|
-| Login | Validates the demo credentials and opens the menu. Shows messages for empty fields and incorrect credentials. |
-| Menu | Opens Sum, Calculator, API or Form, and includes Logout. |
+| Login | Validates the demo credentials and opens the dashboard. Shows messages for empty fields and incorrect credentials. |
+| Dashboard | Opens each exercise and shows how many you visited in the current session. |
 | Sum | Adds two numbers, including integers, decimals, negative numbers and zero. Uses `step="any"` and rejects empty, invalid or non-finite values. |
 | Calculator | Performs addition, subtraction, multiplication and division. Includes `C`, `DEL`, `00` and the decimal point. Division by zero and non-finite results show `Error`, and any number key recovers. |
 | API | Loads the first 30 Pokémon, searches them by name or number, and opens a details modal with artwork, types, height, weight, abilities, base stats and evolution branches. |
 | Form | Collects name, email, gender, country, interests, comments and terms acceptance. Validates the fields, supports Clear and shows a simulated success message. |
 
-Every screen except Login and Menu has a Back button that returns to the Menu.
-Logout returns to Login.
+Use Dashboard to return from an exercise. Log out ends the demo session.
 
 ## Technologies and verified versions
 
@@ -92,6 +91,7 @@ src/
   App.jsx
   App.css
   components/
+    Icon.jsx
     Login/
       Login.jsx
       Login.css
@@ -124,27 +124,27 @@ src/
 | File | Responsibility |
 |------|----------------|
 | `src/main.jsx` | Mounts the React application and imports the global styles. |
-| `src/App.jsx` | Keeps the active screen in React state and handles navigation, Back and Logout. |
+| `src/App.jsx` | Keeps the active screen in React state and handles navigation, visited exercises and logout. |
 | `src/App.css` | Global reset and base styles shared by every screen. |
 | `Login/Login.jsx` | Login form, validation and demo credential check. |
-| `Menu/Menu.jsx` | Main menu buttons and Logout. |
+| `Menu/Menu.jsx` | Dashboard cards and session progress. |
 | `Sum/Sum.jsx` | Sum form, validation and result calculation. |
 | `Calculator/Calculator.jsx` | Calculator state, operations and error recovery. |
 | `Api/Api.jsx` | Loads the Pokémon list, filters it and controls the selected Pokémon. |
 | `Api/PokemonCard.jsx` | One card in the Pokémon grid. |
 | `Api/PokemonModal.jsx` | Details dialog, species data, stats and evolution branches. |
 | `Api/TypeList.jsx` | Colored labels for Pokémon types. |
-| `Form/Form.jsx` | Form state, validation, Clear and simulated submission. |
-| `services/pokemonService.js` | PokéAPI requests and the 30-Pokémon limit. |
+| `Form/Form.jsx` | Controlled inputs, live preview, validation and simulated submission. |
+| `services/pokemonService.js` | PokéAPI requests, request caching and the 30-Pokémon limit. |
 | `utils/pokemonUtils.js` | Image, name, number, measurement and evolution formatting helpers. |
 
 ## Navigation
 
 Navigation is based on React state in `App.jsx`; there is no router. The
 possible screens are `login`, `menu`, `sum`, `calculator`, `api` and `form`.
-The Menu receives an `onNavigate` callback, the feature screens receive
-`onBack`, and the Menu receives `onLogout`. Reloading the page always returns
-to Login because the screen is not stored in the URL.
+The dashboard calls `onNavigate` when you open an exercise. The shared header
+provides logout and each exercise has a Dashboard button. Reloading returns
+to Login and clears the visit count.
 
 ## PokéAPI endpoints and data flow
 
@@ -177,6 +177,14 @@ locally on the loaded data, without extra requests. The user can search by
 name (case-insensitive) or by number; `25`, `025` and `#025` all find Pikachu.
 If nothing matches, the screen shows a message.
 
+The search input updates immediately. A 350 ms debounce delays filtering until
+typing pauses. The effect clears the previous timer on each change and on
+unmount. Clearing the input restores all cards immediately.
+
+The service caches promises by URL for the lifetime of the page. This shares
+in-flight requests across React Strict Mode effects and reuses results when
+revisiting the explorer. Failed requests are removed so they can be retried.
+
 ## Pokémon details modal and evolutions
 
 The modal shows the Pokémon artwork, id, name, types, description, height,
@@ -188,25 +196,34 @@ available.
 
 ## Responsive design
 
-The layout uses Flexbox, CSS Grid, `clamp()` and media queries. The main panels
-have flexible widths and maximum widths: Login 440 px, Sum 700 px, Calculator
-520 px, Form 720 px and API 1440 px. The Pokémon grid changes from one column
-on phones to two, three, four and five columns as space grows. The Sum fields
-stack on small screens, the Calculator keeps its four-column keypad, and the
-API modal switches from one column to two columns at 768 px.
-
-The final layout was checked at 360×800, 768×1024, 1366×768 and 1920×1080.
-No horizontal overflow was found on Login, Menu, Sum, Calculator, API, the API
-modal or Form.
+The dark theme uses shared CSS variables, Flexbox and Grid. The profile preview
+sits alongside the form on desktop and above it on smaller screens. The number
+inputs stack on phones, the calculator keeps four columns and the explorer
+uses a compact two-column layout on phones.
 
 ## Form validation
 
 - Name is required after trimming spaces.
 - Email must match a simple `text@text.text` pattern.
 - The terms and conditions checkbox is required.
-- Errors are shown next to the affected fields.
+- Name and email show errors on blur. Submit focuses the first invalid field.
+- The live preview reflects edits immediately. Comments are limited to 200 characters.
+- After submission, Edit profile preserves your entries and Start over clears them.
 - Clear resets every field, error and the success message.
 - Submit is simulated in the browser. No data is sent to a server.
+
+## Visual design
+
+The login artwork is a static React atom made from ASCII characters in
+`Login/ReactAtom.jsx`. The HTML `pre` element preserves spaces and line breaks.
+A monospace font aligns the orbits, and a CSS gradient colors the text.
+The dashboard uses a code symbol and the profile preview uses initials.
+
+## Team
+
+Universidad Central del Ecuador · Web Programming
+
+José Cuadro · David Lemache · Darwin Topanta
 
 ## Team responsibilities
 
