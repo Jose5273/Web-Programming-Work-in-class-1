@@ -22,11 +22,19 @@ function cleanNumber(value) {
   return Number(value.toFixed(10));
 }
 
-function Calculator({ onBack }) {
+function Calculator() {
   const [display, setDisplay] = useState("0");
   const [firstOperand, setFirstOperand] = useState(null);
   const [operator, setOperator] = useState(null);
   const [waitingForNumber, setWaitingForNumber] = useState(true);
+
+  // Shows a safe error state that any key can recover from.
+  function showError() {
+    setDisplay("Error");
+    setFirstOperand(null);
+    setOperator(null);
+    setWaitingForNumber(true);
+  }
 
   // Writes a digit. If coming from a result, starts a new number.
   function writeDigit(digit) {
@@ -103,13 +111,15 @@ function Calculator({ onBack }) {
 
     // If the second number was already typed, solve the pending operation.
     if (operator !== null && !waitingForNumber) {
-      const partial = calculateResult(firstOperand, Number(display), operator);
+      const secondOperand = Number(display);
+      if (!Number.isFinite(secondOperand)) {
+        showError();
+        return;
+      }
 
-      if (partial === null) {
-        setDisplay("Error");
-        setFirstOperand(null);
-        setOperator(null);
-        setWaitingForNumber(true);
+      const partial = calculateResult(firstOperand, secondOperand, operator);
+      if (!Number.isFinite(partial)) {
+        showError();
         return;
       }
 
@@ -121,7 +131,13 @@ function Calculator({ onBack }) {
       return;
     }
 
-    setFirstOperand(Number(display));
+    const current = Number(display);
+    if (!Number.isFinite(current)) {
+      showError();
+      return;
+    }
+
+    setFirstOperand(current);
     setOperator(nextOperator);
     setWaitingForNumber(true);
   }
@@ -133,13 +149,14 @@ function Calculator({ onBack }) {
     }
 
     const secondOperand = waitingForNumber ? firstOperand : Number(display);
-    const result = calculateResult(firstOperand, secondOperand, operator);
+    if (!Number.isFinite(secondOperand)) {
+      showError();
+      return;
+    }
 
-    if (result === null) {
-      setDisplay("Error");
-      setFirstOperand(null);
-      setOperator(null);
-      setWaitingForNumber(true);
+    const result = calculateResult(firstOperand, secondOperand, operator);
+    if (!Number.isFinite(result)) {
+      showError();
       return;
     }
 
@@ -178,13 +195,23 @@ function Calculator({ onBack }) {
   }
 
   return (
-    <div className="calculator-panel">
-      <div className="calculator-display" aria-label="display" aria-live="polite">
+    <div className="calculator-panel panel">
+      <h1>Calculator</h1>
+      <div
+        className="calculator-display"
+        aria-label="display"
+        aria-live="polite"
+      >
+        <small>{operator ? firstOperand + " " + operator : " "}</small>
         <span className="calculator-display-value">{display}</span>
       </div>
 
       <div className="calculator-keys">
-        <button type="button" className="calculator-key calculator-function" onClick={clearAll}>
+        <button
+          type="button"
+          className="calculator-key calculator-function"
+          onClick={clearAll}
+        >
           C
         </button>
         <button
@@ -201,17 +228,34 @@ function Calculator({ onBack }) {
         >
           ×
         </button>
-        <button type="button" className="calculator-key calculator-function" onClick={deleteLast}>
+        <button
+          type="button"
+          className="calculator-key calculator-function"
+          aria-label="Delete last digit"
+          onClick={deleteLast}
+        >
           DEL
         </button>
 
-        <button type="button" className="calculator-key" onClick={() => writeDigit("7")}>
+        <button
+          type="button"
+          className="calculator-key"
+          onClick={() => writeDigit("7")}
+        >
           7
         </button>
-        <button type="button" className="calculator-key" onClick={() => writeDigit("8")}>
+        <button
+          type="button"
+          className="calculator-key"
+          onClick={() => writeDigit("8")}
+        >
           8
         </button>
-        <button type="button" className="calculator-key" onClick={() => writeDigit("9")}>
+        <button
+          type="button"
+          className="calculator-key"
+          onClick={() => writeDigit("9")}
+        >
           9
         </button>
         <button
@@ -222,13 +266,25 @@ function Calculator({ onBack }) {
           −
         </button>
 
-        <button type="button" className="calculator-key" onClick={() => writeDigit("4")}>
+        <button
+          type="button"
+          className="calculator-key"
+          onClick={() => writeDigit("4")}
+        >
           4
         </button>
-        <button type="button" className="calculator-key" onClick={() => writeDigit("5")}>
+        <button
+          type="button"
+          className="calculator-key"
+          onClick={() => writeDigit("5")}
+        >
           5
         </button>
-        <button type="button" className="calculator-key" onClick={() => writeDigit("6")}>
+        <button
+          type="button"
+          className="calculator-key"
+          onClick={() => writeDigit("6")}
+        >
           6
         </button>
         <button
@@ -239,33 +295,53 @@ function Calculator({ onBack }) {
           +
         </button>
 
-        <button type="button" className="calculator-key" onClick={() => writeDigit("1")}>
+        <button
+          type="button"
+          className="calculator-key"
+          onClick={() => writeDigit("1")}
+        >
           1
         </button>
-        <button type="button" className="calculator-key" onClick={() => writeDigit("2")}>
+        <button
+          type="button"
+          className="calculator-key"
+          onClick={() => writeDigit("2")}
+        >
           2
         </button>
-        <button type="button" className="calculator-key" onClick={() => writeDigit("3")}>
+        <button
+          type="button"
+          className="calculator-key"
+          onClick={() => writeDigit("3")}
+        >
           3
         </button>
-        <button type="button" className="calculator-key calculator-equals" onClick={calculate}>
+        <button
+          type="button"
+          className="calculator-key calculator-equals"
+          onClick={calculate}
+        >
           =
         </button>
 
-        <button type="button" className="calculator-key" onClick={writeDoubleZero}>
+        <button
+          type="button"
+          className="calculator-key"
+          onClick={writeDoubleZero}
+        >
           00
         </button>
-        <button type="button" className="calculator-key" onClick={() => writeDigit("0")}>
+        <button
+          type="button"
+          className="calculator-key"
+          onClick={() => writeDigit("0")}
+        >
           0
         </button>
         <button type="button" className="calculator-key" onClick={writeDot}>
           .
         </button>
       </div>
-
-      <button type="button" className="calculator-back" onClick={onBack}>
-        Back
-      </button>
     </div>
   );
 }
