@@ -1,55 +1,62 @@
 import { useState } from "react";
-import Login from "./components/Login.jsx";
-import Menu from "./components/Menu.jsx";
-import Sum from "./components/Sum.jsx";
-import Calculator from "./components/Calculator.jsx";
-import Api from "./components/Api.jsx";
-import Form from "./components/Form.jsx";
+import Login from "./components/Login/Login.jsx";
+import Menu from "./components/Menu/Menu.jsx";
+import Sum from "./components/Sum/Sum.jsx";
+import Calculator from "./components/Calculator/Calculator.jsx";
+import Api from "./components/Api/Api.jsx";
+import Form from "./components/Form/Form.jsx";
+import Icon from "./components/Icon.jsx";
 
 function App() {
   const [screen, setScreen] = useState("login");
+  const [visited, setVisited] = useState([]);
 
-  // Navigate from the menu
-  function handleNavigate(destination) {
+  function navigate(destination) {
+    if (!visited.includes(destination)) setVisited([...visited, destination]);
     setScreen(destination);
   }
 
-  // Return to login
-  function handleLogout() {
+  function logout() {
+    setVisited([]);
     setScreen("login");
   }
 
-  // Return to menu from any screen
-  function handleBack() {
-    setScreen("menu");
-  }
-
-  // Simple conditional rendering
+  const brand = (
+    <span className="brand">
+      <img src="/favicon.svg" alt="" />
+      React Studio
+    </span>
+  );
   if (screen === "login") {
-    return <Login onLogin={() => setScreen("menu")} />;
+    return <Login brand={brand} onLogin={() => setScreen("menu")} />;
   }
 
-  if (screen === "menu") {
-    return <Menu onNavigate={handleNavigate} onLogout={handleLogout} />;
-  }
-
-  if (screen === "sum") {
-    return <Sum onBack={handleBack} />;
-  }
-
-  if (screen === "calculator") {
-    return <Calculator onBack={handleBack} />;
-  }
-
-  if (screen === "api") {
-    return <Api onBack={handleBack} />;
-  }
-
-  if (screen === "form") {
-    return <Form onBack={handleBack} />;
-  }
-
-  return null;
+  return (
+    <>
+      <header>
+        <div className="wrap row">
+          {brand}
+          <button className="quiet" onClick={logout}>
+            <Icon name="logout" />
+            Log out
+          </button>
+        </div>
+      </header>
+      <main className="wrap" key={screen}>
+        {screen !== "menu" && (
+          <button className="quiet back" onClick={() => setScreen("menu")}>
+            <Icon name="back" />
+            Dashboard
+          </button>
+        )}
+        {screen === "menu" && <Menu onNavigate={navigate} visited={visited} />}
+        {screen === "sum" && <Sum />}
+        {screen === "calculator" && <Calculator />}
+        {screen === "api" && <Api />}
+        {screen === "form" && <Form />}
+      </main>
+    </>
+  );
 }
 
 export default App;
