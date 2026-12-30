@@ -1,23 +1,45 @@
+import Icon from "../Icon.jsx";
 import "./Menu.css";
 
-function Menu({ onNavigate, onLogout }) {
+const exercises = [
+  ["sum", "Sum", "Add two numbers and see the result."],
+  ["calculator", "Calculator", "Work through arithmetic operations."],
+  ["api", "Pokémon explorer", "Browse 30 Pokémon from PokéAPI."],
+  ["form", "Profile form", "Build and preview your profile."],
+];
+
+export default function Menu({ onNavigate, visited }) {
   return (
-    <div className="menu-page">
-      <div className="menu-panel">
-        <h2>Menu</h2>
-        {/* Four features: 2 x 2 grid on wide screens, one column on phones */}
-        <div className="menu-grid">
-          <button onClick={() => onNavigate("sum")}>Sum</button>
-          <button onClick={() => onNavigate("calculator")}>Calculator</button>
-          <button onClick={() => onNavigate("api")}>API</button>
-          <button onClick={() => onNavigate("form")}>Form</button>
-        </div>
-        <button className="menu-logout" onClick={() => onLogout()}>
-          Logout
-        </button>
+    <>
+      <section className="banner">
+        <span className="eyebrow">Dashboard</span>
+        <h1>Welcome, Admin</h1>
+        <p>{visited.length} of 4 exercises visited this session</p>
+        <progress
+          value={visited.length}
+          max="4"
+          aria-label="Exercises visited"
+        />
+      </section>
+      <h2>React exercises</h2>
+      <div className="menu-grid">
+        {exercises.map(([id, title, description]) => (
+          <button
+            key={id}
+            className={"exercise " + id}
+            onClick={() => onNavigate(id)}
+          >
+            <span className="tile">
+              <Icon name={id} />
+            </span>
+            <span>
+              {title}
+              <small>{description}</small>
+            </span>
+            <Icon name="arrow" />
+          </button>
+        ))}
       </div>
-    </div>
+    </>
   );
 }
-
-export default Menu;

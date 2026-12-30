@@ -1,78 +1,115 @@
-/* Menu screen styles, scoped so they do not affect other screens. */
-
-.menu-page {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+.banner {
+  position: relative;
+  background: radial-gradient(ellipse at 90% 120%, #8d2015, transparent 63%),
+    linear-gradient(110deg, #1c1616, #3c110e);
+  padding: clamp(24px, 5vw, 46px);
+  border: 1px solid #59302c;
+  border-radius: 22px;
+  margin: 16px 0 34px;
 }
-
-.menu-panel {
-  width: 100%;
-  max-width: 800px;
-  padding: clamp(20px, 5vw, 40px);
-  background-color: #ffffff;
-  border: 1px solid #cccccc;
-  border-radius: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.banner::after {
+  content: "</>";
+  position: absolute;
+  right: 8%;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ff8666;
+  font: bold clamp(54px, 10vw, 110px) monospace;
+  letter-spacing: -0.12em;
+  text-shadow: 0 0 32px #ff593a66;
 }
-
-.menu-panel h2 {
-  text-align: center;
-  margin: 0 0 8px 0;
-  font-size: clamp(24px, 5vw, 32px);
+.banner h1 {
+  margin: 12px 0;
 }
-
-/* Two columns on tablet and desktop. */
+.banner p {
+  font-size: 14px;
+  color: #f1dcd7;
+}
+progress {
+  accent-color: #ff6353;
+  width: min(210px, 80%);
+  height: 10px;
+}
 .menu-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-top: 18px;
 }
-
-.menu-panel button {
-  min-height: 72px;
-  padding: 12px;
-  font-size: 18px;
-  background-color: #2d6cdf;
-  color: #ffffff;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
+.exercise {
+  --tone: #ff776b;
+  text-align: left;
+  justify-content: start;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 30px 24px;
+  border-radius: 18px;
+  gap: 18px;
+  font-size: 19px;
+  letter-spacing: -0.02em;
 }
-
-.menu-panel button:hover {
-  background-color: #1f4fa8;
+.exercise:hover {
+  border-color: var(--tone);
+  transform: translateY(-2px);
+  background: #291e1e;
 }
-
-.menu-panel button:focus-visible {
-  outline: 3px solid #f5a623;
-  outline-offset: 2px;
+.exercise.sum {
+  --tone: #ff966b;
 }
-
-/* Logout sits below the grid and uses the full width. */
-.menu-panel .menu-logout {
-  width: 100%;
-  min-height: 56px;
-  margin-top: 8px;
-  font-size: 16px;
-  background-color: #c62828;
+.exercise.api {
+  --tone: #ffb388;
 }
-
-.menu-panel .menu-logout:hover {
-  background-color: #8e1c1c;
+.exercise.calculator {
+  --tone: #ffb68b;
 }
-
-/* One column on phones. */
-@media (max-width: 600px) {
+.exercise > svg {
+  margin-left: auto;
+  color: var(--muted);
+}
+.exercise small {
+  display: block;
+  font-weight: 400;
+  font-size: 14px;
+  margin-top: 4px;
+  letter-spacing: normal;
+}
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+}
+.tile svg {
+  width: 26px;
+  height: 26px;
+}
+@media (max-width: 780px) {
   .menu-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
+  .exercise {
+    padding: 18px 14px;
+    gap: 12px;
+    font-size: 17px;
+  }
+  .tile {
+    width: 44px;
+    height: 44px;
+  }
+  .banner {
 
-  .menu-panel button {
-    min-height: 60px;
+    margin: 0 0 24px;
+    padding: 20px;
+  }
+  .banner p {
+    max-width: 150px;
+  }
+  .banner h1 {
+    max-width: 160px;
   }
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./Sum.css";
 
-function Sum({ onBack }) {
+function Sum() {
   const [num1, setNum1] = useState("");
   const [num2, setNum2] = useState("");
   const [result, setResult] = useState("");
@@ -33,60 +33,62 @@ function Sum({ onBack }) {
       return;
     }
 
-    setResult(total);
+    setResult(Number.isInteger(total) ? total : Number(total.toPrecision(15)));
     setError("");
   }
 
   return (
-    <div className="sum-panel">
+    <div className="sum-panel panel">
+      <h1>Sum</h1>
+      <p>Add two numbers, including decimals and negative values.</p>
       <form className="sum-form" onSubmit={handleSubmit} noValidate>
         <div className="sum-inputs">
-          <input
-            type="number"
-            step="any"
-            inputMode="decimal"
-            placeholder="num1"
-            aria-label="num1"
-            value={num1}
-            onChange={(event) => {
-              setNum1(event.target.value);
-              setError("");
-            }}
-          />
-          <input
-            type="number"
-            step="any"
-            inputMode="decimal"
-            placeholder="num2"
-            aria-label="num2"
-            value={num2}
-            onChange={(event) => {
-              setNum2(event.target.value);
-              setError("");
-            }}
-          />
+          <div className="field">
+            <label htmlFor="first">First number</label>
+            <input
+              type="number"
+              step="any"
+              inputMode="decimal"
+              placeholder="0"
+              id="first"
+              value={num1}
+              onChange={(event) => {
+                setNum1(event.target.value);
+                setResult("");
+                setError("");
+              }}
+            />
+          </div>
+          <span>+</span>
+          <div className="field">
+            <label htmlFor="second">Second number</label>
+            <input
+              type="number"
+              step="any"
+              inputMode="decimal"
+              placeholder="0"
+              id="second"
+              value={num2}
+              onChange={(event) => {
+                setNum2(event.target.value);
+                setResult("");
+                setError("");
+              }}
+            />
+          </div>
         </div>
+        <button className="primary">Calculate sum</button>
+        <output aria-live="polite">
+          <small>Result</small>
+          {result === "" ? "—" : result}
+        </output>
 
-        <div className="sum-result-row">
-          <input
-            type="text"
-            className="sum-result"
-            placeholder="Result"
-            aria-label="Result"
-            value={result}
-            readOnly
-          />
-          <button type="submit" className="sum-button">
-            Sum
-          </button>
-        </div>
-
-        {error !== "" && <p className="sum-error">{error}</p>}
+        {error !== "" && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
       </form>
-
-      <button type="button" className="sum-back" onClick={onBack}>
-        Back
-      </button>
     </div>
   );
 }
